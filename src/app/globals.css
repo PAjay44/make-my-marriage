@@ -1,7 +1,121 @@
+@import url("https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600;700&display=swap");
 @import "tailwindcss";
+
+@theme {
+  --font-home-display: "Instrument Serif", Georgia, "Times New Roman", serif;
+  --font-home-body: "Inter", Arial, Helvetica, sans-serif;
+  --color-home-surface: #f7f4ee;
+  --color-home-paper: #fcfbf8;
+  --color-home-line: #ddd6c9;
+  --color-home-ink: #292b29;
+  --color-home-muted: #5a574f;
+  --color-home-primary: #34493e;
+  --color-home-primary-hover: #20352a;
+  --color-home-green-soft: #def7e7;
+  --color-home-amber-soft: #f7ecd8;
+  --color-home-amber: #78551e;
+}
 
 body {
   min-height: 100vh;
   margin: 0;
   font-family: Arial, Helvetica, sans-serif;
+}
+
+.home-container {
+  width: 100%;
+  max-width: 80rem;
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 3vw, 2.5rem);
+}
+
+.home-section {
+  padding-block: 4rem;
+}
+
+.home-split {
+  display: grid;
+  gap: 2rem;
+}
+
+.home-hero-heading,
+.home-heading {
+  font-family: var(--font-home-display);
+  font-weight: 400;
+  text-wrap: balance;
+}
+
+.home-hero-heading {
+  font-size: clamp(2rem, 4.2vw, 3.75rem);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+}
+
+.home-heading {
+  font-size: clamp(1.875rem, 3.45vw, 3rem);
+  line-height: 1.12;
+  letter-spacing: -0.016em;
+}
+
+.home-heading-compact {
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+}
+
+.home-eyebrow {
+  color: var(--color-home-muted);
+  font-size: 0.6875rem;
+  line-height: 1.25;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+@layer components {
+  .home-copy {
+    color: var(--color-home-muted);
+    font-size: 0.9375rem;
+    line-height: 1.6;
+  }
+}
+
+.home-frame {
+  box-shadow:
+    0 20px 50px -16px rgb(41 43 41 / 8%),
+    0 4px 16px -4px rgb(41 43 41 / 4%);
+}
+
+.home-page :is(a, button, summary):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+.home-page :is(section[id], main[id]) {
+  scroll-margin-top: 5rem;
+}
+
+html:has(.home-dialog[open]) {
+  overflow: hidden;
+}
+
+@media (min-width: 64rem) {
+  .home-section {
+    padding-block: 6rem;
+  }
+
+  .home-split {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 3rem;
+  }
+
+  .home-split-reverse {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+
+  .home-split-reverse > :first-child {
+    grid-area: 1 / 2;
+  }
+
+  .home-split-reverse > :last-child {
+    grid-area: 1 / 1;
+  }
 }
