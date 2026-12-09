@@ -1,3 +1,4 @@
+import { dashboardInvite } from "@/modules/partner-invitation/service";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { requireUser } from "@/modules/auth/identity";
@@ -31,7 +32,10 @@ async function Overview({ params }: PageProps<"/weddings/[id]">) {
       userName={user.name}
       email={user.email}
     >
-      <EmptyDashboard wedding={wedding} />
+      <EmptyDashboard
+        wedding={wedding}
+        invite={await dashboardInvite(user.id, id)}
+      />
     </DashboardShell>
   );
 }

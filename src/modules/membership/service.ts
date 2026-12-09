@@ -11,21 +11,18 @@ type Membership = {
 function memberships() {
   return database().collection<Membership>("wedding_memberships");
 }
-export async function addFirstAdmin(
+export async function addWeddingAdmin(
   weddingId: string,
   userId: string,
   session: ClientSession,
 ) {
-  await memberships().insertOne(
+  const membershipId = { weddingId, userId };
+  await memberships().updateOne(
+    { _id: membershipId, weddingId, userId, role: "ADMIN", status: "ACTIVE" },
     {
-      _id: { weddingId, userId },
-      weddingId,
-      userId,
-      role: "ADMIN",
-      status: "ACTIVE",
-      createdAt: new Date(),
+      $setOnInsert: { createdAt: new Date() },
     },
-    { session },
+    { session, upsert: true },
   );
 }
 export async function adminWeddingIds(userId: string) {

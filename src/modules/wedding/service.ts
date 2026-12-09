@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { MongoServerError } from "mongodb";
 import { mongoClient } from "@/lib/mongodb";
 import {
-  addFirstAdmin,
+  addWeddingAdmin,
   adminWeddingIds,
   canOpenAdminWorkspace,
 } from "@/modules/membership/service";
@@ -61,7 +61,7 @@ export async function createWedding(
           },
           session,
         );
-        await addFirstAdmin(id, userId, session);
+        await addWeddingAdmin(id, userId, session);
       }),
     );
   } catch (error) {

@@ -1,3 +1,4 @@
+import { PartnerInvite, type PartnerStatus } from "./partner-invite";
 import { Icon, type IconName } from "@/components/homepage/icons";
 import type { Wedding } from "@/modules/wedding/repository";
 const steps: [IconName, string, string, string][] = [
@@ -55,7 +56,13 @@ function EmptyPanel({
     </section>
   );
 }
-export function EmptyDashboard({ wedding: w }: { wedding: Wedding }) {
+export function EmptyDashboard({
+  wedding: w,
+  invite,
+}: {
+  wedding: Wedding;
+  invite: PartnerStatus;
+}) {
   const today = new Intl.DateTimeFormat("en-CA", {
     timeZone: w.timeZone,
     year: "numeric",
@@ -137,25 +144,44 @@ export function EmptyDashboard({ wedding: w }: { wedding: Wedding }) {
             {steps.map(([icon, title, desc, action], i) => (
               <li key={title} className="flex gap-3 py-3">
                 <span className="inline-flex size-9 shrink-0 items-center justify-center rounded border border-home-line bg-home-paper text-home-primary">
-                  <Icon name={icon} />
+                  <Icon
+                    name={
+                      action === "Invite partner"
+                        ? invite?.status === "joined"
+                          ? "task"
+                          : invite
+                            ? "clock"
+                            : "personAdd"
+                        : icon
+                    }
+                  />
                 </span>
-                <div className="flex min-w-0 flex-1 flex-col gap-1 xl:flex-row xl:items-center xl:justify-between">
-                  <div>
-                    <h3 className="text-sm font-semibold">
-                      {String(i + 1).padStart(2, "0")} — {title}
-                    </h3>
-                    <p className="mt-1 text-xs leading-5 text-home-muted">
-                      {desc}
-                    </p>
+                {action === "Invite partner" ? (
+                  <PartnerInvite
+                    id={w._id}
+                    wedding={w.brideName + " & " + w.groomName}
+                    detail={date + " · " + w.location}
+                    invite={invite}
+                  />
+                ) : (
+                  <div className="flex min-w-0 flex-1 flex-col gap-1 xl:flex-row xl:items-center xl:justify-between">
+                    <div>
+                      <h3 className="text-sm font-semibold">
+                        {String(i + 1).padStart(2, "0")} — {title}
+                      </h3>
+                      <p className="mt-1 text-xs leading-5 text-home-muted">
+                        {desc}
+                      </p>
+                    </div>
+                    <button
+                      disabled
+                      title={action + " is coming soon"}
+                      className="shrink-0 cursor-not-allowed text-left text-xs font-medium text-home-muted"
+                    >
+                      {action} →
+                    </button>
                   </div>
-                  <button
-                    disabled
-                    title={action + " is coming soon"}
-                    className="shrink-0 cursor-not-allowed text-left text-xs font-medium text-home-muted"
-                  >
-                    {action} →
-                  </button>
-                </div>
+                )}
               </li>
             ))}
           </ol>

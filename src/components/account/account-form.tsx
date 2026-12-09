@@ -1,14 +1,14 @@
 "use client";
 
 import { createAuthClient } from "better-auth/react";
-import { redirect } from "next/navigation";
+import { redirect, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 
 import { passwordHint } from "@/modules/auth/validation";
 import { useAccountValidation } from "./use-account-validation";
 export const auth = createAuthClient();
-const callbackURL = "/login?verified=1";
+import { isPartnerToken } from "@/modules/partner-invitation/link";
 export const inputClass =
   "h-12 w-full rounded border border-home-line bg-white px-4 text-base focus:outline-home-primary aria-invalid:border-red-700";
 export const buttonClass =
@@ -101,6 +101,10 @@ export function AccountForm({
       window.history.replaceState(window.history.state, "", url);
     }
   }, [notice]);
+  const token = useSearchParams().get("invite");
+  const query = isPartnerToken(token) ? "?invite=" + token : "";
+  const destination = query ? "/partner-invite/" + token : "/weddings";
+  const callbackURL = "/login?verified=1" + (query ? "&invite=" + token : "");
   const validation = useAccountValidation(signup);
   const [emailToVerify, setEmailToVerify] = useState("");
   const [busy, setBusy] = useState(false);
@@ -128,7 +132,7 @@ export function AccountForm({
         if (result.error.code === "EMAIL_NOT_VERIFIED") setEmailToVerify(email);
         else setError(result.error.message || "Please try again.");
       } else if (signup) setEmailToVerify(email);
-      else window.location.replace("/weddings");
+      else window.location.replace(destination);
     } catch {
       setError("Unable to connect. Please try again.");
     } finally {
@@ -162,7 +166,7 @@ export function AccountForm({
       {error}
     </p>
   );
-  if (session) redirect("/weddings");
+  if (session) redirect(destination);
   if (emailToVerify)
     return (
       <section aria-live="polite">
@@ -194,7 +198,7 @@ export function AccountForm({
           Use a different email
         </button>
         <Link
-          href="/login"
+          href={"/login" + query}
           className="ml-5 text-sm underline"
           onClick={() => setEmailToVerify("")}
         >
@@ -291,7 +295,7 @@ export function AccountForm({
         {signup ? "Already have an account?" : "New to Make My Marriage?"}{" "}
         <Link
           className="font-medium underline"
-          href={signup ? "/login" : "/signup"}
+          href={(signup ? "/login" : "/signup") + query}
         >
           {signup ? "Sign In" : "Create an account"}
         </Link>

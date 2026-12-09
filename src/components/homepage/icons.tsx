@@ -1,6 +1,30 @@
 import type { ReactNode } from "react";
 
 const icons = {
+  personAdd: (
+    <>
+      <circle cx="9" cy="8" r="3" />
+      <path d="M2 20v-2a7 7 0 0 1 14 0v2m3-13v6m-3-3h6" />
+    </>
+  ),
+  shield: (
+    <>
+      <path d="m12 2 8 4v6c0 5-5 8-8 10-3-2-8-5-8-10V6z" />
+      <path d="m8 12 3 3 5-6" />
+    </>
+  ),
+  lock: (
+    <>
+      <rect x="4" y="10" width="16" height="11" rx="2" />
+      <path d="M8 10V7a4 4 0 0 1 8 0v3" />
+    </>
+  ),
+  clock: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 6v6l4 2" />
+    </>
+  ),
   calendar: (
     <>
       <rect x="3" y="5" width="18" height="16" rx="2" />
