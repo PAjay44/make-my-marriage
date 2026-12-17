@@ -1,9 +1,18 @@
 import { redirect } from "next/navigation";
+import { Suspense } from "react";
 import { requireUser } from "@/modules/auth/identity";
 import { ownedWeddingId } from "@/modules/wedding/service";
 import { SetupForm } from "@/components/wedding/setup-form";
 export const metadata = { title: "Create Wedding | Make My Marriage" };
-export default async function CreateWeddingPage() {
+export default function CreateWeddingPage() {
+  return (
+    <Suspense fallback={<p>Loading wedding setup…</p>}>
+      <CreateWedding />
+    </Suspense>
+  );
+}
+
+async function CreateWedding() {
   const user = await requireUser();
   const owned = await ownedWeddingId(user.id);
   if (owned) redirect("/weddings/" + owned);

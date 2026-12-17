@@ -1,3 +1,5 @@
+import { hasOperatorWorkspace } from "@/modules/task/service";
+import { assignedEvents } from "@/modules/events/service";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { requireUser } from "@/modules/auth/identity";
@@ -6,12 +8,23 @@ import { myWorkspaces } from "@/modules/wedding/service";
 export default async function Workspaces() {
   const user = await requireUser();
   const weddings = await myWorkspaces(user.id);
-  if (!weddings.length) redirect("/weddings/new");
-  if (weddings.length === 1) redirect("/weddings/" + weddings[0]._id);
+  const assigned = await assignedEvents(user.id);
+  const operator = await hasOperatorWorkspace(user.id);
+  if (operator && !weddings.length && !assigned.length) redirect("/my-tasks");
+  if (!operator && !weddings.length && assigned.length === 1)
+    redirect("/managed-events/" + assigned[0]._id);
+  if (!assigned.length && !weddings.length) redirect("/weddings/new");
+  if (!operator && !assigned.length && weddings.length === 1)
+    redirect("/weddings/" + weddings[0]._id);
   return (
     <main className="mx-auto max-w-3xl px-5 py-12">
       <h1 className="font-home-display text-5xl">Your workspaces</h1>
 
+      {operator && (
+        <Link href="/my-tasks" className="block py-2 underline">
+          My assigned tasks
+        </Link>
+      )}
       <ul className="my-6 grid gap-3">
         {weddings.map((w) => (
           <li key={w._id}>
@@ -45,6 +58,20 @@ export default async function Workspaces() {
         ))}
       </ul>
 
+      {assigned.length > 0 && (
+        <section>
+          <h2 className="font-home-display text-2xl">Events you manage</h2>
+          {assigned.map((e) => (
+            <Link
+              key={e._id}
+              href={"/managed-events/" + e._id}
+              className="block py-2 underline"
+            >
+              {e.name}
+            </Link>
+          ))}
+        </section>
+      )}
       {!weddings.some((w) => w.createdByUserId === user.id) && (
         <Link
           className="inline-block rounded bg-home-primary px-5 py-3 text-white"

@@ -8,6 +8,8 @@ import { useEffect, useState, type FormEvent } from "react";
 import { passwordHint } from "@/modules/auth/validation";
 import { useAccountValidation } from "./use-account-validation";
 export const auth = createAuthClient();
+import { operatorTokenPattern } from "@/modules/task/schema";
+import { managerTokenPattern } from "@/modules/events/schema";
 import { isPartnerToken } from "@/modules/partner-invitation/link";
 export const inputClass =
   "h-12 w-full rounded border border-home-line bg-white px-4 text-base focus:outline-home-primary aria-invalid:border-red-700";
@@ -101,10 +103,29 @@ export function AccountForm({
       window.history.replaceState(window.history.state, "", url);
     }
   }, [notice]);
-  const token = useSearchParams().get("invite");
-  const query = isPartnerToken(token) ? "?invite=" + token : "";
-  const destination = query ? "/partner-invite/" + token : "/weddings";
-  const callbackURL = "/login?verified=1" + (query ? "&invite=" + token : "");
+  const params = useSearchParams();
+  const manager = params.get("eventInvite");
+  const partner = params.get("invite");
+  const eventToken =
+    manager && managerTokenPattern.test(manager) ? manager : null;
+  const operator = params.get("operatorInvite");
+  const operatorToken =
+    operator && operatorTokenPattern.test(operator) ? operator : null;
+  const query = operatorToken
+    ? "?operatorInvite=" + operatorToken
+    : eventToken
+      ? "?eventInvite=" + eventToken
+      : isPartnerToken(partner)
+        ? "?invite=" + partner
+        : "";
+  const destination = operatorToken
+    ? "/operator-invite/" + operatorToken
+    : eventToken
+      ? "/event-invite/" + eventToken
+      : query
+        ? "/partner-invite/" + partner
+        : "/weddings";
+  const callbackURL = "/login?verified=1" + (query ? "&" + query.slice(1) : "");
   const validation = useAccountValidation(signup);
   const [emailToVerify, setEmailToVerify] = useState("");
   const [busy, setBusy] = useState(false);

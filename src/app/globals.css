@@ -22,6 +22,26 @@ body {
   font-family: Arial, Helvetica, sans-serif;
 }
 
+@layer base {
+  :where(
+    a[href],
+    button:enabled,
+    select:enabled,
+    summary,
+    [role="button"]:not([aria-disabled="true"]),
+    input:enabled:is(
+        [type="button"],
+        [type="submit"],
+        [type="reset"],
+        [type="checkbox"],
+        [type="radio"],
+        [type="file"]
+      )
+  ) {
+    cursor: pointer;
+  }
+}
+
 .home-container {
   width: 100%;
   max-width: 80rem;

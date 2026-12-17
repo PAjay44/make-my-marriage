@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { createAuthClient } from "better-auth/react";
 import { BrandMark, Icon, type IconName } from "@/components/homepage/icons";
 const auth = createAuthClient();
@@ -53,6 +53,14 @@ export function DashboardShell({
   email,
   children,
 }: Props) {
+  const path = usePathname();
+  const section = path.endsWith("/tasks")
+    ? "Tasks"
+    : path.endsWith("/events")
+      ? "Events"
+      : path.endsWith("/guests")
+        ? "Guests & Invitations"
+        : "Dashboard";
   const router = useRouter();
   const [compact, setCompact] = useState(false);
   const [menu, setMenu] = useState<
@@ -129,21 +137,46 @@ export function DashboardShell({
                 </p>
               )}
               {items.map(([name, icon]) => {
-                if (name === "Wedding Settings")
+                if (
+                  [
+                    "Wedding Settings",
+                    "Tasks",
+                    "Events",
+                    "Dashboard",
+                    "Guests & Invitations",
+                  ].includes(name)
+                ) {
+                  const suffix =
+                    name === "Tasks"
+                      ? "/tasks"
+                      : name === "Events"
+                        ? "/events"
+                        : name === "Wedding Settings"
+                          ? "/edit"
+                          : name === "Guests & Invitations"
+                            ? "/guests"
+                            : "";
                   return (
                     <Link
                       key={name}
                       title={name}
                       aria-label={name}
-                      className="flex min-h-9 items-center gap-3 rounded px-2 text-sm text-home-muted"
-                      href={"/weddings/" + id + "/edit"}
+                      aria-current={section === name ? "page" : undefined}
+                      href={"/weddings/" + id + suffix}
+                      onClick={() => drawer.current?.close()}
+                      className={
+                        "flex min-h-9 items-center gap-3 rounded px-2 text-sm " +
+                        (section === name
+                          ? "bg-[#d0e8d9] font-semibold text-home-primary"
+                          : "text-home-muted")
+                      }
                     >
                       <Icon name={icon} className="size-[18px]" />
                       {!collapsed && name}
                     </Link>
                   );
-                const active = name === "Dashboard";
-                const unavailable = !active && name !== "Notifications";
+                }
+                const unavailable = name !== "Notifications";
                 return (
                   <button
                     key={name}
@@ -151,17 +184,10 @@ export function DashboardShell({
                     aria-label={name}
                     title={unavailable ? name + " is coming soon" : name}
                     disabled={unavailable}
-                    aria-current={active ? "page" : undefined}
-                    className={
-                      "flex min-h-9 w-full items-center gap-3 rounded px-2 text-left text-sm disabled:cursor-not-allowed " +
-                      (active
-                        ? "bg-[#d0e8d9] font-semibold text-home-primary"
-                        : "text-home-muted")
-                    }
+                    className="flex min-h-9 w-full items-center gap-3 rounded px-2 text-left text-sm text-home-muted disabled:cursor-not-allowed"
                     onClick={() => {
                       drawer.current?.close();
-                      setMenu(active ? null : "notifications");
-                      if (active) window.scrollTo({ top: 0 });
+                      setMenu("notifications");
                     }}
                   >
                     <Icon name={icon} className="size-[18px] shrink-0" />
@@ -259,7 +285,7 @@ export function DashboardShell({
             )}
           </div>
           <span className="ml-3 hidden border-l border-home-line pl-5 text-sm text-home-muted lg:block">
-            Overview
+            {section === "Dashboard" ? "Overview" : section}
           </span>
           <div className="ml-auto flex items-center gap-2">
             <div className="relative">

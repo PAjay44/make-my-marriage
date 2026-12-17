@@ -1,3 +1,5 @@
+import Link from "next/link";
+import type { EventView } from "@/modules/events/schema";
 import { PartnerInvite, type PartnerStatus } from "./partner-invite";
 import { Icon, type IconName } from "@/components/homepage/icons";
 import type { Wedding } from "@/modules/wedding/repository";
@@ -59,9 +61,11 @@ function EmptyPanel({
 export function EmptyDashboard({
   wedding: w,
   invite,
+  events,
 }: {
   wedding: Wedding;
   invite: PartnerStatus;
+  events: EventView[];
 }) {
   const today = new Intl.DateTimeFormat("en-CA", {
     timeZone: w.timeZone,
@@ -69,6 +73,8 @@ export function EmptyDashboard({
     month: "2-digit",
     day: "2-digit",
   }).format(new Date());
+  const eventsUrl = "/weddings/" + w._id + "/events";
+  const upcoming = events.filter((e) => e.date >= today).slice(0, 3);
   const days = Math.round(
     (Date.parse(w.weddingDate) - Date.parse(today)) / 86400000,
   );
@@ -122,20 +128,22 @@ export function EmptyDashboard({
               <Icon name="calendar" />
             </span>
             <h2 className="mt-4 font-home-display text-3xl">
-              Your wedding workspace is ready.
+              {events.length
+                ? "Your wedding itinerary."
+                : "Your wedding workspace is ready."}
             </h2>
             <p className="mt-2 text-sm leading-6 text-home-muted">
-              Let’s begin with your first event. You can invite your partner and
-              organize the rest of your plans as you go.
+              {events.length
+                ? "Review ceremony times, venues and event managers."
+                : "Start with your first ceremony and invite your partner to plan together."}
             </p>
           </div>
-          <button
-            disabled
-            title="Event creation is coming soon"
-            className="rounded bg-home-primary px-5 py-3 text-sm font-medium text-white disabled:cursor-not-allowed"
+          <Link
+            href={events.length ? eventsUrl : eventsUrl + "?create=1"}
+            className="rounded bg-home-primary px-5 py-3 text-sm font-medium text-white"
           >
-            ＋ Create First Event
-          </button>
+            {events.length ? "Open events" : "＋ Create First Event"}
+          </Link>
         </section>
         <section className={card + " order-3 lg:order-none lg:col-span-7"}>
           <h2 className="font-medium">Get started with your wedding</h2>
@@ -173,13 +181,22 @@ export function EmptyDashboard({
                         {desc}
                       </p>
                     </div>
-                    <button
-                      disabled
-                      title={action + " is coming soon"}
-                      className="shrink-0 cursor-not-allowed text-left text-xs font-medium text-home-muted"
-                    >
-                      {action} →
-                    </button>
+                    {action === "Add event" ? (
+                      <Link
+                        href={eventsUrl + "?create=1"}
+                        className="text-sm font-medium text-home-primary"
+                      >
+                        Add event →
+                      </Link>
+                    ) : (
+                      <button
+                        disabled
+                        title={action + " is coming soon"}
+                        className="shrink-0 cursor-not-allowed text-left text-xs font-medium text-home-muted"
+                      >
+                        {action} →
+                      </button>
+                    )}
                   </div>
                 )}
               </li>
@@ -199,18 +216,38 @@ export function EmptyDashboard({
                 {label}
                 <Icon name={icon} className="size-4" />
               </div>
-              <p className="mt-2 font-home-display text-3xl">{value}</p>
+              <p className="mt-2 font-home-display text-3xl">
+                {label === "Events" ? events.length : value}
+              </p>
             </div>
           ))}
         </section>
       </div>
       <div className="grid gap-5 lg:grid-cols-[7fr_5fr]">
-        <EmptyPanel
-          title="Upcoming Events"
-          icon="calendar"
-          message="No events planned yet."
-          detail="Add your first ceremony to start building your wedding schedule."
-        />
+        {upcoming.length ? (
+          <section className={card}>
+            <h2>Upcoming Events</h2>
+            {upcoming.map((e) => (
+              <Link
+                key={e.id}
+                href={eventsUrl + "?event=" + e.id}
+                className="mt-3 block rounded border border-home-line p-3"
+              >
+                <strong>{e.name}</strong>
+                <p className="text-sm text-home-muted">
+                  {e.date} · {e.start} · {e.venue}
+                </p>
+              </Link>
+            ))}
+          </section>
+        ) : (
+          <EmptyPanel
+            title="Upcoming Events"
+            icon="calendar"
+            message="No upcoming events."
+            detail="Add a ceremony to your wedding schedule."
+          />
+        )}
         <EmptyPanel
           title="Recent Activity"
           icon="bell"
