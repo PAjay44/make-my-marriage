@@ -37,6 +37,32 @@ export async function listEvents(userId: string, weddingId: string) {
       .toArray()
   ).map(view);
 }
+
+// Public website consumers receive only the fields explicitly approved for display.
+export async function publicWebsiteEvents(weddingId: string, ids?: string[]) {
+  const rows = await ceremonies()
+    .find(
+      {
+        weddingId,
+        visibility: "Public",
+        ...(ids ? { _id: { $in: ids } } : {}),
+      },
+      {
+        projection: { name: 1, date: 1, start: 1, venue: 1, city: 1, dress: 1 },
+      },
+    )
+    .sort({ date: 1, start: 1, _id: 1 })
+    .toArray();
+  return rows.map((e) => ({
+    id: e._id,
+    name: e.name,
+    date: e.date,
+    start: e.start,
+    venue: e.venue,
+    city: e.city,
+    dress: e.dress,
+  }));
+}
 export async function updateEvent(
   user: Identity,
   weddingId: string,

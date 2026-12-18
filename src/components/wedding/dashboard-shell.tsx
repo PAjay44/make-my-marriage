@@ -60,11 +60,13 @@ export function DashboardShell({
       ? "Events"
       : path.endsWith("/vendors")
         ? "Vendors & Payments"
-        : path.includes("/photos")
-          ? "Photo Albums"
-          : path.endsWith("/guests")
-            ? "Guests & Invitations"
-            : "Dashboard";
+        : path.includes("/website")
+          ? "Wedding Website"
+          : path.includes("/photos")
+            ? "Photo Albums"
+            : path.endsWith("/guests")
+              ? "Guests & Invitations"
+              : "Dashboard";
   const router = useRouter();
   const [compact, setCompact] = useState(false);
   const [menu, setMenu] = useState<
@@ -150,6 +152,7 @@ export function DashboardShell({
                     "Guests & Invitations",
                     "Vendors & Payments",
                     "Photo Albums",
+                    "Wedding Website",
                   ].includes(name)
                 ) {
                   const suffix =
@@ -159,13 +162,15 @@ export function DashboardShell({
                         ? "/events"
                         : name === "Wedding Settings"
                           ? "/edit"
-                          : name === "Vendors & Payments"
-                            ? "/vendors"
-                            : name === "Photo Albums"
-                              ? "/photos"
-                              : name === "Guests & Invitations"
-                                ? "/guests"
-                                : "";
+                          : name === "Wedding Website"
+                            ? "/website"
+                            : name === "Vendors & Payments"
+                              ? "/vendors"
+                              : name === "Photo Albums"
+                                ? "/photos"
+                                : name === "Guests & Invitations"
+                                  ? "/guests"
+                                  : "";
                   return (
                     <Link
                       key={name}
@@ -219,6 +224,9 @@ export function DashboardShell({
       </div>
     );
   }
+  if (/\/website\/(templates|edit|events|preview|publish)$/.test(path))
+    return <div className="min-h-screen bg-home-surface">{children}</div>;
+
   return (
     <div className="flex min-h-dvh bg-home-surface font-home-body text-home-ink">
       <aside
