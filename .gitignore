@@ -15,6 +15,10 @@
 /test-results/
 /playwright-report/
 /.local-e2e-tools/
+/.publish-worktree/
+/.gallery-test-assets/
+/outputs/
+*.bundle
 
 # next.js
 /.next/

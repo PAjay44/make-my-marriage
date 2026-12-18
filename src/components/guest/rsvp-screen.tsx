@@ -1,5 +1,6 @@
 "use client";
 import { useState, useTransition } from "react";
+import Link from "next/link";
 import { submitRsvp } from "@/app/guest-actions";
 import { primary, secondary } from "@/components/events/styles";
 import { Icon } from "@/components/homepage/icons";
@@ -27,9 +28,11 @@ function timeLabel(time: string) {
 export function RsvpScreen({
   token,
   invitation,
+  hasAlbum,
 }: {
   token: string;
   invitation: Awaited<ReturnType<typeof publicInvitation>>;
+  hasAlbum: boolean;
 }) {
   const [saved, setSaved] = useState(invitation?.choice);
   const [choice, setChoice] = useState(invitation?.choice);
@@ -83,6 +86,14 @@ export function RsvpScreen({
                     required to respond.
                   </p>
                 </div>
+                {hasAlbum && (
+                  <Link
+                    href={"/guest-photos/" + token}
+                    className="inline-flex min-h-11 items-center gap-2 font-medium text-home-primary underline underline-offset-4"
+                  >
+                    View and share event photos
+                  </Link>
+                )}
                 <div className="grid gap-3 rounded-lg border border-home-line bg-home-paper p-4 sm:grid-cols-2">
                   <div className="flex items-start gap-2">
                     <Icon

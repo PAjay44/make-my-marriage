@@ -14,6 +14,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     "playwright-report/**",
     "test-results/**",
+    ".publish-worktree/**",
+    ".local-e2e-tools/**",
   ]),
 ]);
 

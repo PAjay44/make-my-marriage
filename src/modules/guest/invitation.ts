@@ -242,6 +242,21 @@ export async function publicInvitation(token: string) {
   return (await loadInvitation(token))?.view ?? null;
 }
 
+// The invitation capability is validated here before sharing its event scope.
+export async function photoInvitation(token: string) {
+  const invitation = await loadInvitation(token);
+  if (!invitation) return null;
+  return {
+    weddingId: invitation.guest.weddingId,
+    eventId: invitation.view.event.id,
+    eventName: invitation.view.event.name,
+    date: invitation.view.event.date,
+    venue: invitation.view.event.venue,
+    city: invitation.view.event.city,
+    actor: "guest:" + invitation.guest._id,
+  };
+}
+
 export async function recordRsvp(token: string, data: FormData) {
   const choice = z.enum(responses).parse(data.get("choice"));
   const note = z

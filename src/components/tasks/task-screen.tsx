@@ -186,6 +186,17 @@ export function TaskScreen({
                     >
                       Guests &amp; Invitations
                     </Link>
+                    {(!personal ||
+                      member?.permissions.some(
+                        (p) => p === "vendors" || p === "payments",
+                      )) && (
+                      <Link
+                        href={"/managed-events/" + e.id + "/vendors"}
+                        className="ml-2 font-medium text-home-primary underline"
+                      >
+                        Vendors &amp; Payments
+                      </Link>
+                    )}
                     {personal && (
                       <span className="ml-2 text-home-muted">
                         {member?.permissions.length

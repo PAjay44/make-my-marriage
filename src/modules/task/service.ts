@@ -426,6 +426,12 @@ export async function guestOperatorPermissions(
   const member = await operators().findOne({ userId, eventId });
   return member ? member.permissions : null;
 }
+
+export async function photoOperatorEventIds(userId: string) {
+  return (
+    await operators().find({ userId, permissions: "photos" }).toArray()
+  ).map((member) => member.eventId);
+}
 export async function eventGuestOperators(eventId: string) {
   const members = await operators()
     .find({ eventId, userId: { $exists: true } })

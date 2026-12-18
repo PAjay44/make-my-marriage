@@ -58,9 +58,13 @@ export function DashboardShell({
     ? "Tasks"
     : path.endsWith("/events")
       ? "Events"
-      : path.endsWith("/guests")
-        ? "Guests & Invitations"
-        : "Dashboard";
+      : path.endsWith("/vendors")
+        ? "Vendors & Payments"
+        : path.includes("/photos")
+          ? "Photo Albums"
+          : path.endsWith("/guests")
+            ? "Guests & Invitations"
+            : "Dashboard";
   const router = useRouter();
   const [compact, setCompact] = useState(false);
   const [menu, setMenu] = useState<
@@ -144,6 +148,8 @@ export function DashboardShell({
                     "Events",
                     "Dashboard",
                     "Guests & Invitations",
+                    "Vendors & Payments",
+                    "Photo Albums",
                   ].includes(name)
                 ) {
                   const suffix =
@@ -153,9 +159,13 @@ export function DashboardShell({
                         ? "/events"
                         : name === "Wedding Settings"
                           ? "/edit"
-                          : name === "Guests & Invitations"
-                            ? "/guests"
-                            : "";
+                          : name === "Vendors & Payments"
+                            ? "/vendors"
+                            : name === "Photo Albums"
+                              ? "/photos"
+                              : name === "Guests & Invitations"
+                                ? "/guests"
+                                : "";
                   return (
                     <Link
                       key={name}

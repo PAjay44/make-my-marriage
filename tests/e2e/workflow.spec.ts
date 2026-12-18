@@ -189,6 +189,44 @@ test("wedding admin, manager and operator invitation and permissions", async ({
       sangeetId = String(events.find((e) => e.name === "Sangeet")?._id);
       expect(events).toHaveLength(2);
     });
+    await test.step("Vendor, shared booking and offline payment are recorded once", async () => {
+      await visit(admin, "/weddings/" + weddingId + "/vendors");
+      await admin.getByRole("button", { name: "Add Manually" }).click();
+      let dialog = admin.getByRole("dialog");
+      await dialog.getByLabel("Vendor name").fill("QA Photography");
+      await dialog.getByLabel("Category").selectOption("Photography");
+      await dialog.getByLabel("Location").fill("Mumbai");
+      await dialog.getByRole("button", { name: "Save Vendor" }).click();
+      await admin.getByRole("button", { name: "View Details" }).click();
+      await admin.getByRole("button", { name: "Create Booking" }).click();
+      dialog = admin.getByRole("dialog");
+      await dialog.getByLabel("Haldi", { exact: true }).check();
+      await dialog.getByLabel("Sangeet", { exact: true }).check();
+      await dialog
+        .getByLabel("Service description")
+        .fill("Wedding photography");
+      await dialog.getByLabel("Agreed amount (INR)").fill("10000");
+      await dialog.getByRole("button", { name: "Save Booking" }).click();
+      await admin
+        .getByRole("button", { name: "Manage Services & Payments" })
+        .click();
+      await admin.getByRole("button", { name: "Record Payment" }).click();
+      dialog = admin.getByRole("dialog");
+      await dialog.getByLabel("Amount (INR)").fill("2500");
+      await dialog.getByRole("button", { name: "Record Payment" }).click();
+      await expect(
+        admin.getByText("Balance ₹7,500", { exact: true }),
+      ).toBeVisible();
+      const records = await db
+        .collection("wedding_vendors")
+        .find({ weddingId })
+        .toArray();
+      expect(records).toHaveLength(1);
+      expect(records[0].bookings).toHaveLength(1);
+      expect(records[0].bookings[0].events).toHaveLength(2);
+      expect(records[0].bookings[0].amount).toBe(1000000);
+      expect(records[0].bookings[0].ledger).toHaveLength(1);
+    });
     await test.step("Duplicated manager invitation supersedes its previous link and rejects a wrong signed-in email", async () => {
       await inviteManager(admin, "Haldi", email("manager"));
       const first = await emailLink(
@@ -393,9 +431,7 @@ test("wedding admin, manager and operator invitation and permissions", async ({
       await dialog.getByRole("button", { name: "Save Guest" }).click();
       await expect(dialog).toBeHidden();
       await admin.getByRole("tab", { name: "Invitations" }).click();
-      const guest = admin
-        .getByRole("row")
-        .filter({ hasText: "Haldi Guest" });
+      const guest = admin.getByRole("row").filter({ hasText: "Haldi Guest" });
       await guest.getByRole("button", { name: "Send Invite" }).click();
       await expect(guest.getByText("Sent", { exact: true })).toBeVisible();
       const link = await emailLink(
