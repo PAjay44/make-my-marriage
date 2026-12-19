@@ -1,16 +1,16 @@
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import {
-  assignedEvents,
   guestEventDetails,
   listEvents,
   taskEvent,
+  workspaceEventSummaries,
 } from "@/modules/events/service";
 import { canOpenAdminWorkspace } from "@/modules/membership/service";
 import {
-  guestOperatorPermissions,
-  photoOperatorEventIds,
-} from "@/modules/task/service";
+  canContributeToWeddingAlbum,
+  teamWorkspaces,
+} from "@/modules/workspace-access/service";
 import { photoInvitation } from "@/modules/guest/invitation";
 import { albums, photos } from "./repository";
 
@@ -18,20 +18,41 @@ export class GalleryError extends Error {}
 const denied = () => new GalleryError("You do not have access to this album.");
 
 export async function assignedAlbums(userId: string) {
-  const [managed, operated] = await Promise.all([
-    assignedEvents(userId),
-    photoOperatorEventIds(userId),
-  ]);
-  const ids = [...new Set([...managed.map((event) => event._id), ...operated])];
+  const workspaces = await teamWorkspaces(userId);
   const result = [];
-  for (const id of ids) {
-    const event = await taskEvent(id);
-    if (!event) continue;
-    await albumAccess(userId, event.weddingId, id);
-    if (await albums().findOne({ _id: id, weddingId: event.weddingId }))
-      result.push({ id, name: event.name, weddingId: event.weddingId });
+  for (const weddingId of workspaces.keys()) {
+    const albums = await teamAlbumSummaries(userId, weddingId);
+    result.push(...albums.map((album) => ({ ...album, weddingId })));
   }
   return result;
+}
+
+export async function teamAlbumSummaries(userId: string, weddingId: string) {
+  if (!(await canContributeToWeddingAlbum(userId, weddingId))) throw denied();
+  const [events, counts] = await Promise.all([
+    workspaceEventSummaries(weddingId),
+    photos()
+      .aggregate<{ _id: string; count: number; coverId: string }>([
+        { $match: { weddingId, state: "ready" } },
+        { $sort: { createdAt: -1, _id: -1 } },
+        {
+          $group: {
+            _id: "$albumId",
+            count: { $sum: 1 },
+            coverId: { $first: "$_id" },
+          },
+        },
+      ])
+      .toArray(),
+  ]);
+  const byEvent = new Map(counts.map((count) => [count._id, count]));
+  return events.map(({ id, name, date }) => ({
+    id,
+    name,
+    date,
+    count: byEvent.get(id)?.count ?? 0,
+    coverId: byEvent.get(id)?.coverId,
+  }));
 }
 
 export async function albumAccess(
@@ -42,10 +63,7 @@ export async function albumAccess(
   if (!z.uuid().safeParse(eventId).success) throw denied();
   const event = await taskEvent(eventId);
   if (!event || event.weddingId !== weddingId) throw denied();
-  if (await canOpenAdminWorkspace(userId, weddingId)) return event;
-  if (event.managerId === userId) return event;
-  const permissions = await guestOperatorPermissions(userId, eventId);
-  if (!permissions?.includes("photos")) throw denied();
+  if (!(await canContributeToWeddingAlbum(userId, weddingId))) throw denied();
   return event;
 }
 
@@ -110,14 +128,13 @@ export async function albumDetail(
   const event = await albumAccess(userId, weddingId, eventId);
   const details = await guestEventDetails(eventId);
   const album = await albums().findOne({ _id: eventId, weddingId });
-  if (!album) throw denied();
   const rows = await photos()
     .find({ weddingId, albumId: eventId, state: "ready" })
     .sort({ createdAt: -1 })
     .limit(500)
     .toArray();
   return {
-    id: album._id,
+    id: album?._id ?? event.id,
     name: event.name,
     date: details?.date,
     venue: details?.venue,
@@ -132,19 +149,25 @@ export async function reservePhoto(
   eventId: string,
   input: unknown,
 ) {
-  await albumAccess(userId, weddingId, eventId);
+  const event = await albumAccess(userId, weddingId, eventId);
+  await albums().updateOne(
+    { _id: eventId, weddingId },
+    {
+      $setOnInsert: {
+        eventId,
+        name: event.name,
+        createdBy: userId,
+        createdAt: new Date(),
+      },
+    },
+    { upsert: true },
+  );
   return reserveForAlbum(userId, weddingId, eventId, input);
 }
 
 export async function guestAlbum(token: string) {
   const scope = await photoInvitation(token);
   if (!scope) throw denied();
-  const album = await albums().findOne({
-    _id: scope.eventId,
-    weddingId: scope.weddingId,
-  });
-  if (!album)
-    throw new GalleryError("This event does not have a photo album yet.");
   return scope;
 }
 
@@ -167,6 +190,18 @@ export async function guestAlbumDetail(token: string) {
 
 export async function reserveGuestPhoto(token: string, input: unknown) {
   const scope = await guestAlbum(token);
+  await albums().updateOne(
+    { _id: scope.eventId, weddingId: scope.weddingId },
+    {
+      $setOnInsert: {
+        eventId: scope.eventId,
+        name: scope.eventName,
+        createdBy: scope.actor,
+        createdAt: new Date(),
+      },
+    },
+    { upsert: true },
+  );
   return reserveForAlbum(scope.actor, scope.weddingId, scope.eventId, input);
 }
 

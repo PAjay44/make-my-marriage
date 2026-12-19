@@ -4,15 +4,16 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import { requireUser } from "@/modules/auth/identity";
 import { myWorkspaces } from "@/modules/wedding/service";
+import { teamWorkspaces } from "@/modules/workspace-access/service";
 
 export default async function Workspaces() {
   const user = await requireUser();
   const weddings = await myWorkspaces(user.id);
   const assigned = await assignedEvents(user.id);
   const operator = await hasOperatorWorkspace(user.id);
-  if (operator && !weddings.length && !assigned.length) redirect("/my-tasks");
-  if (!operator && !weddings.length && assigned.length === 1)
-    redirect("/managed-events/" + assigned[0]._id);
+  const team = await teamWorkspaces(user.id);
+  if (!weddings.length && team.size === 1)
+    redirect("/team-workspace/" + [...team.keys()][0]);
   if (!assigned.length && !weddings.length) redirect("/weddings/new");
   if (!operator && !assigned.length && weddings.length === 1)
     redirect("/weddings/" + weddings[0]._id);
@@ -24,6 +25,20 @@ export default async function Workspaces() {
         <Link href="/my-tasks" className="block py-2 underline">
           My assigned tasks
         </Link>
+      )}
+      {(team.size > 1 || (team.size > 0 && weddings.length > 0)) && (
+        <section className="my-6 space-y-2">
+          <h2 className="font-home-display text-2xl">Team workspaces</h2>
+          {[...team.keys()].map((id) => (
+            <Link
+              key={id}
+              href={"/team-workspace/" + id}
+              className="block rounded-lg border border-home-line bg-white p-4"
+            >
+              Open {team.get(id)?.role} workspace
+            </Link>
+          ))}
+        </section>
       )}
       <ul className="my-6 grid gap-3">
         {weddings.map((w) => (
@@ -58,7 +73,7 @@ export default async function Workspaces() {
         ))}
       </ul>
 
-      {assigned.length > 0 && (
+      {assigned.length > 0 && team.size === 0 && (
         <section>
           <h2 className="font-home-display text-2xl">Events you manage</h2>
           {assigned.map((e) => (
@@ -72,7 +87,7 @@ export default async function Workspaces() {
           ))}
         </section>
       )}
-      {!weddings.some((w) => w.createdByUserId === user.id) && (
+      {!team.size && !weddings.some((w) => w.createdByUserId === user.id) && (
         <Link
           className="inline-block rounded bg-home-primary px-5 py-3 text-white"
           href="/weddings/new"

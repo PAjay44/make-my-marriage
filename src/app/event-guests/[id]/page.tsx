@@ -1,7 +1,7 @@
 import { Suspense } from "react";
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { requireUser } from "@/modules/auth/identity";
+import { TeamScreen } from "@/components/team/team-screen";
 import { GuestBoardScreen } from "@/components/guest/guest-board";
 import { guestEventDetails } from "@/modules/events/service";
 import { GuestError, guestBoard } from "@/modules/guest/service";
@@ -27,23 +27,15 @@ async function Guests({ params }: PageProps<"/event-guests/[id]">) {
   );
   if (board.role === "admin")
     redirect("/weddings/" + event.weddingId + "/guests");
-  const back =
-    board.role === "operator" ? "/my-tasks" : "/managed-events/" + id;
   return (
-    <main className="min-h-dvh bg-home-surface font-home-body text-home-ink">
-      <header className="border-b border-home-line bg-white px-6 py-4 text-sm text-home-primary">
-        <Link href={back}>
-          ←{" "}
-          {board.role === "operator"
-            ? "My Assigned Tasks"
-            : "Back to workspace"}
-        </Link>
-      </header>
-      <GuestBoardScreen
-        weddingId={event.weddingId}
-        scopeEvent={id}
-        board={board}
-      />
-    </main>
+    <TeamScreen user={user} weddingId={event.weddingId} active="guests">
+      <main className="min-h-dvh bg-home-surface font-home-body text-home-ink">
+        <GuestBoardScreen
+          weddingId={event.weddingId}
+          scopeEvent={id}
+          board={board}
+        />
+      </main>
+    </TeamScreen>
   );
 }

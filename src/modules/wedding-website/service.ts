@@ -7,6 +7,25 @@ import { draftSchema, templateSchema, type WebsiteContent } from "./schema";
 
 export class WebsiteError extends Error {}
 
+export async function workspaceWebsiteSummary(weddingId: string) {
+  const website = await websites().findOne({ _id: weddingId });
+  const content = website?.published ?? website?.draft;
+  return website
+    ? {
+        headline: content!.headline,
+        coupleName: content!.coupleName,
+        weddingDate: content!.weddingDate,
+        location: content!.location,
+        story: content!.story,
+        template: content!.template,
+        venue: content!.venue,
+        hasPublicCover: !!website.published?.coverId,
+        published: !!website.published,
+        slug: website.slug,
+      }
+    : null;
+}
+
 async function requireAdmin(userId: string, weddingId: string) {
   if (!(await canOpenAdminWorkspace(userId, weddingId)))
     throw new WebsiteError("Wedding Admin access is required.");

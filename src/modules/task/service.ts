@@ -430,6 +430,43 @@ export async function hasOperatorWorkspace(userId: string) {
     await Promise.all(memberships.map((row) => taskEvent(row.eventId)))
   ).some(Boolean);
 }
+
+export async function operatorEventIds(userId: string) {
+  return (
+    await operators()
+      .find({ userId }, { projection: { eventId: 1 } })
+      .toArray()
+  ).map((member) => member.eventId);
+}
+
+export async function workspaceTaskSummaries(eventIds: string[]) {
+  return (
+    await tasks()
+      .find({ eventId: { $in: eventIds } })
+      .sort({ due: 1, _id: 1 })
+      .toArray()
+  ).map((task) => ({
+    id: task._id,
+    eventId: task.eventId,
+    title: task.title,
+    description: task.description,
+    status: task.status,
+    priority: task.priority,
+    due: task.due,
+  }));
+}
+
+export async function workspaceOperatorSummaries(eventIds: string[]) {
+  return (
+    await operators()
+      .find({ eventId: { $in: eventIds }, userId: { $exists: true } })
+      .toArray()
+  ).map((member) => ({
+    eventId: member.eventId,
+    name: member.name.includes("@") ? "Operator" : member.name,
+    permissions: member.permissions,
+  }));
+}
 export async function guestOperatorPermissions(
   userId: string,
   eventId: string,

@@ -80,6 +80,18 @@ export async function openWorkspace(userId: string, id: string) {
   return (await canOpenAdminWorkspace(userId, id)) ? findWedding(id) : null;
 }
 
+// Called by the team workspace after a live assignment has been verified.
+export async function workspaceWeddingDetails(id: string) {
+  const wedding = await findWedding(id);
+  if (!wedding) return null;
+  return {
+    name: wedding.brideName + " & " + wedding.groomName,
+    date: wedding.weddingDate,
+    location: wedding.location,
+    description: wedding.description,
+  };
+}
+
 export async function ownedWeddingId(userId: string) {
   return (await findByCreator(userId))?._id;
 }

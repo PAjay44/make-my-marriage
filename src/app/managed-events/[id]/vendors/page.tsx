@@ -5,6 +5,7 @@ import { requireUser } from "@/modules/auth/identity";
 import { taskEvent } from "@/modules/events/service";
 import { vendorBoard, VendorError } from "@/modules/vendor/service";
 import { VendorScreen } from "@/components/vendor/vendor-screen";
+import { TeamScreen } from "@/components/team/team-screen";
 
 export default function Page({ params }: { params: Promise<{ id: string }> }) {
   return (
@@ -24,11 +25,15 @@ async function Services({ params }: { params: Promise<{ id: string }> }) {
     },
   );
   return (
-    <main className="min-h-dvh bg-home-surface">
-      <Link className="inline-block p-4 underline" href="/weddings">
-        My workspaces
-      </Link>
-      <VendorScreen weddingId={event.weddingId} board={board} />
-    </main>
+    <TeamScreen user={user} weddingId={event.weddingId} active="vendors">
+      <main className="min-h-dvh bg-home-surface">
+        {board.access.admin && (
+          <Link className="inline-block p-4 underline" href="/weddings">
+            My workspaces
+          </Link>
+        )}
+        <VendorScreen weddingId={event.weddingId} board={board} />
+      </main>
+    </TeamScreen>
   );
 }

@@ -4,6 +4,7 @@ import { requireUser } from "@/modules/auth/identity";
 import { taskEvent } from "@/modules/events/service";
 import { albumDetail, GalleryError } from "@/modules/gallery/service";
 import { AlbumScreen } from "@/components/gallery/album-screen";
+import { TeamScreen } from "@/components/team/team-screen";
 type Props = { params: Promise<{ id: string }> };
 export default function Page(props: Props) {
   return (
@@ -23,10 +24,12 @@ async function Album({ params }: Props) {
     },
   );
   return (
-    <AlbumScreen
-      weddingId={event.weddingId}
-      album={album}
-      backHref="/my-photos"
-    />
+    <TeamScreen user={user} weddingId={event.weddingId} active="photos">
+      <AlbumScreen
+        weddingId={event.weddingId}
+        album={album}
+        backHref={"/team-workspace/" + event.weddingId + "?section=photos"}
+      />
+    </TeamScreen>
   );
 }

@@ -16,6 +16,28 @@ import {
 } from "./schema";
 
 export class VendorError extends Error {}
+export async function workspaceVendorSummaries(weddingId: string) {
+  return (
+    await vendors()
+      .find({ weddingId, archived: false })
+      .sort({ name: 1 })
+      .toArray()
+  ).map((vendor) => ({
+    id: vendor._id,
+    name: vendor.name,
+    category: vendor.category,
+    bookings: vendor.bookings.map((booking) => ({
+      description: booking.description,
+      events: booking.events.map(({ eventId, status }) => ({
+        eventId,
+        status,
+      })),
+      amount: booking.amount,
+      paid: paidAmount(booking),
+      due: booking.due,
+    })),
+  }));
+}
 const denied = () =>
   new VendorError("You do not have permission for this vendor action.");
 const stale = () =>

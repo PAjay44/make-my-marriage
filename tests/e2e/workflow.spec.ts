@@ -297,11 +297,23 @@ test("wedding admin, manager and operator invitation and permissions", async ({
         .getByRole("button", { name: "Accept event invitation", exact: true })
         .click();
       await expect(manager).toHaveURL(
-        new RegExp("/managed-events/" + haldiId + "$"),
+        new RegExp("/team-workspace/" + weddingId + "$"),
       );
       await expect(
         manager.getByRole("heading", { name: "Haldi", exact: true }),
       ).toBeVisible();
+      await manager.getByRole("link", { name: "Events", exact: true }).click();
+      await expect(
+        manager.getByRole("heading", { name: "Sangeet", exact: true }),
+      ).toBeVisible();
+      await expect(
+        manager
+          .getByRole("article")
+          .filter({
+            has: manager.getByRole("heading", { name: "Sangeet", exact: true }),
+          })
+          .getByRole("link", { name: "Manage tasks" }),
+      ).toHaveCount(0);
       await expect(
         manager.getByRole("button", { name: "Edit event", exact: true }),
       ).toHaveCount(0);
@@ -314,6 +326,14 @@ test("wedding admin, manager and operator invitation and permissions", async ({
       });
       expect(api.status()).toBe(404);
       await visit(manager, "/managed-events/" + haldiId + "/tasks");
+      await expect(
+        manager.getByRole("navigation", { name: "Team workspace navigation" }),
+      ).toBeVisible();
+      await manager.getByRole("button", { name: "Collapse sidebar" }).click();
+      await expect(
+        manager.getByRole("button", { name: "Expand sidebar" }),
+      ).toBeVisible();
+      await manager.getByRole("button", { name: "Expand sidebar" }).click();
       await createTask(manager, "Prepare Haldi decorations");
     });
     await test.step("Manager invites an operator and duplicate email is rejected", async () => {
@@ -362,7 +382,19 @@ test("wedding admin, manager and operator invitation and permissions", async ({
       await operator
         .getByRole("button", { name: "Accept operator invitation" })
         .click();
-      await expect(operator).toHaveURL(/\/my-tasks$/);
+      await expect(operator).toHaveURL(
+        new RegExp("/team-workspace/" + weddingId + "$"),
+      );
+      await operator.getByRole("link", { name: "Tasks", exact: true }).click();
+      await operator
+        .getByRole("link", { name: "Update my assigned tasks" })
+        .click();
+      await expect(operator).toHaveURL(
+        new RegExp("/my-tasks\\?wedding=" + weddingId + "$"),
+      );
+      await expect(
+        operator.getByRole("navigation", { name: "Team workspace navigation" }),
+      ).toBeVisible();
       await expect(
         operator.getByRole("heading", { name: "No assigned tasks yet" }),
       ).toBeVisible();
@@ -411,6 +443,28 @@ test("wedding admin, manager and operator invitation and permissions", async ({
         data: wedding,
       });
       expect(api.status()).toBe(404);
+      await visit(operator, "/team-workspace/" + weddingId);
+      await operator.getByRole("link", { name: "Events", exact: true }).click();
+      await expect(
+        operator.getByRole("heading", { name: "Sangeet", exact: true }),
+      ).toBeVisible();
+      await expect(
+        operator
+          .getByRole("article")
+          .filter({
+            has: operator.getByRole("heading", {
+              name: "Sangeet",
+              exact: true,
+            }),
+          })
+          .getByRole("link", { name: "My tasks" }),
+      ).toHaveCount(0);
+      await operator
+        .getByRole("link", { name: "Photo Albums", exact: true })
+        .click();
+      await expect(
+        operator.getByRole("link", { name: /Sangeet/ }),
+      ).toBeVisible();
       await visit(operator, "/managed-events/" + haldiId + "/tasks");
       await expect(
         operator.getByText("This page could not be found."),
