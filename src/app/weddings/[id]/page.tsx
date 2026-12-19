@@ -1,0 +1,28 @@
+import { dashboardInvite } from "@/modules/partner-invitation/service";
+import { Suspense } from "react";
+import { notFound } from "next/navigation";
+import { requireUser } from "@/modules/auth/identity";
+import { openWorkspace } from "@/modules/wedding/service";
+import { listEvents } from "@/modules/events/service";
+import { EmptyDashboard } from "@/components/wedding/empty-dashboard";
+export const metadata = { title: "Wedding dashboard | Make My Marriage" };
+export default function Workspace(props: PageProps<"/weddings/[id]">) {
+  return (
+    <Suspense fallback={<p>Loading your dashboard…</p>}>
+      <Overview {...props} />
+    </Suspense>
+  );
+}
+async function Overview({ params }: PageProps<"/weddings/[id]">) {
+  const user = await requireUser();
+  const { id } = await params;
+  const wedding = await openWorkspace(user.id, id);
+  if (!wedding) notFound();
+  return (
+    <EmptyDashboard
+      events={await listEvents(user.id, id)}
+      wedding={wedding}
+      invite={await dashboardInvite(user.id, id)}
+    />
+  );
+}

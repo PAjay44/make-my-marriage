@@ -1,1 +1,1 @@
-Own registered-user identity and session workflows. Better Auth implementation is deferred; wedding and event roles remain application membership data, not global user roles.
+Better Auth manages email/password accounts, email verification, and sessions. MongoDB stores auth records and Resend delivers verification links. Wedding and event roles belong to application membership records.
