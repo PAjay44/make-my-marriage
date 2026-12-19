@@ -4,6 +4,11 @@ import { z } from "zod";
 import { canOpenAdminWorkspace } from "@/modules/membership/service";
 import { emailError, nameError } from "@/modules/auth/validation";
 import { sendAccountEmail } from "@/integrations/account-email";
+import {
+  formatInvitationDate,
+  renderInvitation,
+} from "@/integrations/invitation-template";
+import { openWorkspace } from "@/modules/wedding/service";
 import { ceremonies, type Ceremony } from "./repository";
 import { eventSchema, managerTokenPattern, type EventView } from "./schema";
 type Identity = { id: string; email: string; name: string };
@@ -190,17 +195,31 @@ export async function updateEvent(
   });
   if (!event) throw new EventError(stale);
   try {
-    await sendAccountEmail(
-      email,
-      "Manage " + event.name,
-      user.name +
-        " invited you to manage " +
+    const wedding = await openWorkspace(user.id, weddingId);
+    const message = renderInvitation({
+      subject: "Manage " + event.name,
+      heading: "You've been invited to manage an event.",
+      name: name || undefined,
+      intro:
+        user.name +
+        " has invited you to be the event manager for " +
         event.name +
-        ". Sign in with " +
-        email +
-        " to accept within seven days.\n\n" +
-        url.href,
-    );
+        ".",
+      details: [
+        ...(wedding
+          ? [wedding.brideName + " & " + wedding.groomName + "'s Wedding"]
+          : []),
+        event.name,
+        formatInvitationDate(event.date),
+        "Event Manager",
+      ],
+      description:
+        "You'll be able to coordinate tasks, manage event guests and track event preparations.",
+      action: "Accept Manager Invitation",
+      url: url.href,
+      note: "Sign in with " + email + " to accept within seven days.",
+    });
+    await sendAccountEmail(email, message.subject, message.text, message.html);
   } catch {
     await ceremonies().updateOne(
       { _id: id, weddingId, "invitation.digest": digest },

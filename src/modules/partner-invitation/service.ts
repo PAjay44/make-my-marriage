@@ -1,6 +1,7 @@
 import { createHash, randomBytes } from "node:crypto";
 import { MongoServerError } from "mongodb";
 import { sendAccountEmail } from "@/integrations/account-email";
+import { renderInvitation } from "@/integrations/invitation-template";
 import { mongoClient } from "@/lib/mongodb";
 import {
   canOpenAdminWorkspace,
@@ -94,17 +95,19 @@ export async function manageInvite(
     }
   }
   try {
-    await sendAccountEmail(
-      to,
-      "Partner invitation for " + row.wedding,
-      user.name +
-        " invited you to join " +
-        row.wedding +
-        " as a Wedding Admin. Open this link within seven days and sign in with " +
-        to +
-        ".\n\n" +
-        url,
-    );
+    const message = renderInvitation({
+      subject: "Partner invitation for " + row.wedding,
+      heading: "Plan your wedding, together.",
+      intro:
+        user.name + " has invited you to join your wedding planning workspace.",
+      details: [row.wedding, row.detail],
+      description:
+        "Together, you can manage events, guests, vendors and every detail of your big day.",
+      action: "Accept Partner Invitation",
+      url,
+      note: "Sign in with " + to + " to accept within seven days.",
+    });
+    await sendAccountEmail(to, message.subject, message.text, message.html);
   } catch {
     throw new InvitationError(
       "We couldn’t send the email. Use Manage invitation to resend or cancel it.",

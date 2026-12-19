@@ -5,6 +5,7 @@ import { listEvents, assignedEvent, taskEvent } from "@/modules/events/service";
 import { canOpenAdminWorkspace } from "@/modules/membership/service";
 import { emailError } from "@/modules/auth/validation";
 import { sendAccountEmail } from "@/integrations/account-email";
+import { renderInvitation } from "@/integrations/invitation-template";
 import { mongoClient } from "@/lib/mongodb";
 import {
   tasks,
@@ -323,16 +324,26 @@ export async function manageOperator(user: Identity, data: FormData) {
       throw e;
     }
     try {
+      const message = renderInvitation({
+        subject: "Help with " + event.name,
+        heading: "You've been invited to help with an event.",
+        intro:
+          user.name +
+          " has invited you to be an operator for " +
+          event.name +
+          ".",
+        details: [event.name, "Operator"],
+        description:
+          "You can work on your assigned tasks and use the permissions granted to you.",
+        action: "Accept Operator Invitation",
+        url: url.href,
+        note: "Sign in with " + email + " to accept within seven days.",
+      });
       await sendAccountEmail(
         email,
-        "Help with " + event.name,
-        user.name +
-          " invited you to be an operator for " +
-          event.name +
-          ". Sign in with " +
-          email +
-          " to accept.\n\n" +
-          url.href,
+        message.subject,
+        message.text,
+        message.html,
       );
     } catch {
       await operators().deleteOne({
