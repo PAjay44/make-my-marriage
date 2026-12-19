@@ -321,10 +321,9 @@ export function TaskDialog({
                   or Photo Album permissions.
                 </p>
               </div>
-              {/* Hidden with the Operators & Permissions entry point. */}
               <button
                 type="button"
-                className={secondary + " hidden!"}
+                className={secondary}
                 onClick={showOperators}
               >
                 Invite operator via email

@@ -149,10 +149,9 @@ export function TaskScreen({
           </div>
           {!personal && (
             <div className="flex flex-wrap gap-2">
-              {/* Hidden until the Operators & Permissions design is ready. */}
               <button
                 disabled={!events.length}
-                className={secondary + " hidden!"}
+                className={secondary}
                 onClick={() => open("operators")}
               >
                 <Icon name="people" className="mr-2 size-4" />

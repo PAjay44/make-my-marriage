@@ -38,3 +38,11 @@ export async function canOpenAdminWorkspace(userId: string, weddingId: string) {
     { projection: { _id: 1 } },
   ));
 }
+export async function weddingAdminIds(userId: string, weddingId: string) {
+  if (!(await canOpenAdminWorkspace(userId, weddingId))) return [];
+  return memberships().distinct("userId", {
+    weddingId,
+    role: "ADMIN",
+    status: "ACTIVE",
+  });
+}

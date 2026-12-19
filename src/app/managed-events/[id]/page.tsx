@@ -41,6 +41,12 @@ async function Ceremony({ params }: PageProps<"/managed-events/[id]">) {
           Guests &amp; Invitations
         </Link>
         <Link
+          href={"/managed-events/" + event.id + "/team"}
+          className="block underline"
+        >
+          Team &amp; Permissions
+        </Link>
+        <Link
           href={"/managed-events/" + event.id + "/vendors"}
           className="block underline"
         >

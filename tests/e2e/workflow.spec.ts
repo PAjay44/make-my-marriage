@@ -416,6 +416,47 @@ test("wedding admin, manager and operator invitation and permissions", async ({
         operator.getByText("This page could not be found."),
       ).toBeVisible();
     });
+    await test.step("Team directory shows scoped roles and denies unrelated access", async () => {
+      await visit(admin, "/weddings/" + weddingId + "/team");
+      await expect(
+        admin.getByRole("heading", { name: "Team & Permissions" }),
+      ).toBeVisible();
+      await expect(
+        admin.getByRole("region", { name: "Wedding administrators" }),
+      ).toBeVisible();
+      await expect(
+        admin
+          .getByRole("region", { name: "Event managers" })
+          .getByText("Haldi", { exact: true }),
+      ).toBeVisible();
+      await admin.getByRole("button", { name: "Default Permissions" }).click();
+      await expect(
+        admin
+          .getByRole("dialog")
+          .getByRole("heading", { name: "Event Manager Default Permissions" }),
+      ).toBeVisible();
+      await admin.getByRole("button", { name: "Close dialog" }).click();
+      await admin.getByRole("button", { name: "Manage permissions" }).click();
+      await expect(
+        admin.getByRole("dialog").getByText("Haldi Operator"),
+      ).toBeVisible();
+      await admin.getByRole("button", { name: "Close dialog" }).click();
+      await visit(manager, "/managed-events/" + haldiId + "/team");
+      await expect(
+        manager.getByRole("region", { name: "Operators and permissions" }),
+      ).toBeVisible();
+      await expect(
+        manager.getByRole("region", { name: "Wedding administrators" }),
+      ).toHaveCount(0);
+      await visit(manager, "/managed-events/" + sangeetId + "/team");
+      await expect(
+        manager.getByText("This page could not be found."),
+      ).toBeVisible();
+      await visit(operator, "/weddings/" + weddingId + "/team");
+      await expect(
+        operator.getByText("This page could not be found."),
+      ).toBeVisible();
+    });
     await test.step("Admin adds a Haldi guest, sends an email and the guest responds without signing in", async () => {
       await visit(admin, "/weddings/" + weddingId + "/guests");
       await admin.getByRole("tab", { name: "Guest Directory" }).click();

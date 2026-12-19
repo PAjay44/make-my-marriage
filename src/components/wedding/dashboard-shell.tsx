@@ -60,13 +60,15 @@ export function DashboardShell({
       ? "Events"
       : path.endsWith("/vendors")
         ? "Vendors & Payments"
-        : path.includes("/website")
-          ? "Wedding Website"
-          : path.includes("/photos")
-            ? "Photo Albums"
-            : path.endsWith("/guests")
-              ? "Guests & Invitations"
-              : "Dashboard";
+        : path.endsWith("/team")
+          ? "Team & Permissions"
+          : path.includes("/website")
+            ? "Wedding Website"
+            : path.includes("/photos")
+              ? "Photo Albums"
+              : path.endsWith("/guests")
+                ? "Guests & Invitations"
+                : "Dashboard";
   const router = useRouter();
   const [compact, setCompact] = useState(false);
   const [menu, setMenu] = useState<
@@ -153,6 +155,7 @@ export function DashboardShell({
                     "Vendors & Payments",
                     "Photo Albums",
                     "Wedding Website",
+                    "Team & Permissions",
                   ].includes(name)
                 ) {
                   const suffix =
@@ -162,15 +165,17 @@ export function DashboardShell({
                         ? "/events"
                         : name === "Wedding Settings"
                           ? "/edit"
-                          : name === "Wedding Website"
-                            ? "/website"
-                            : name === "Vendors & Payments"
-                              ? "/vendors"
-                              : name === "Photo Albums"
-                                ? "/photos"
-                                : name === "Guests & Invitations"
-                                  ? "/guests"
-                                  : "";
+                          : name === "Team & Permissions"
+                            ? "/team"
+                            : name === "Wedding Website"
+                              ? "/website"
+                              : name === "Vendors & Payments"
+                                ? "/vendors"
+                                : name === "Photo Albums"
+                                  ? "/photos"
+                                  : name === "Guests & Invitations"
+                                    ? "/guests"
+                                    : "";
                   return (
                     <Link
                       key={name}

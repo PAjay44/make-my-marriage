@@ -9,11 +9,13 @@ export function EventsScreen({
   events,
   create,
   selected,
+  manage = false,
 }: {
   weddingId: string;
   events: EventView[];
   create: boolean;
   selected?: string;
+  manage?: boolean;
 }) {
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("All Events");
@@ -23,7 +25,7 @@ export function EventsScreen({
       return create
         ? { mode: "create" }
         : event
-          ? { mode: "details", event }
+          ? { mode: manage ? "manager" : "details", event }
           : null;
     },
   );

@@ -37,6 +37,27 @@ export async function listEvents(userId: string, weddingId: string) {
       .toArray()
   ).map(view);
 }
+export async function teamEventManagers(userId: string, weddingId: string) {
+  await admin(userId, weddingId);
+  const rows = await ceremonies()
+    .find({ weddingId })
+    .sort({ date: 1, start: 1 })
+    .toArray();
+  return rows.map((row) => ({
+    id: row._id,
+    name: row.name,
+    version: row.version,
+    manager: row.manager
+      ? { name: row.manager.name, email: row.manager.email }
+      : null,
+    pending: row.invitation
+      ? {
+          email: row.invitation.email,
+          expired: row.invitation.expires.getTime() <= Date.now(),
+        }
+      : null,
+  }));
+}
 
 // Public website consumers receive only the fields explicitly approved for display.
 export async function publicWebsiteEvents(weddingId: string, ids?: string[]) {
@@ -127,6 +148,18 @@ export async function updateEvent(
           $unset: { manager: "", invitation: "" },
           $inc: { version: 1 },
         })
+      ).matchedCount
+    )
+      throw new EventError(stale);
+    return;
+  }
+  if (action === "cancel-manager-invite") {
+    if (
+      !(
+        await ceremonies().updateOne(
+          { ...filter, invitation: { $exists: true } },
+          { $unset: { invitation: "" }, $inc: { version: 1 } },
+        )
       ).matchedCount
     )
       throw new EventError(stale);

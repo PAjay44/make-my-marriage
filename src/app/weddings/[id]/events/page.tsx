@@ -24,6 +24,7 @@ async function Itinerary({
       events={events}
       create={query.create === "1"}
       selected={typeof query.event === "string" ? query.event : undefined}
+      manage={query.manager === "1"}
     />
   );
 }

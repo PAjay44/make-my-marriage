@@ -426,6 +426,30 @@ export async function guestOperatorPermissions(
   const member = await operators().findOne({ userId, eventId });
   return member ? member.permissions : null;
 }
+export async function teamOperators(
+  userId: string,
+  scope: { weddingId: string } | { eventId: string },
+) {
+  // taskBoard validates admin access to the wedding or assignment to the event.
+  const board = await taskBoard(userId, scope);
+  const rows = await operators()
+    .find({
+      eventId: { $in: board.events.map((event) => event.id) },
+    })
+    .toArray();
+  const now = Date.now();
+  return {
+    events: board.events,
+    operators: rows.map((row) => ({
+      ...operatorView(row),
+      status: row.userId
+        ? ("Active" as const)
+        : row.expires && row.expires.getTime() <= now
+          ? ("Expired" as const)
+          : ("Pending" as const),
+    })),
+  };
+}
 
 export async function photoOperatorEventIds(userId: string) {
   return (
