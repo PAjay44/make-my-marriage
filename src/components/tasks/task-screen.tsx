@@ -39,6 +39,7 @@ export type TaskProps = {
   operators: OperatorView[];
   initialEvent?: string;
   eventsHref: string;
+  inTeamShell?: boolean;
 };
 export function TaskScreen({
   role,
@@ -47,6 +48,7 @@ export function TaskScreen({
   operators,
   initialEvent,
   eventsHref,
+  inTeamShell = false,
 }: TaskProps) {
   const [query, setQuery] = useState("");
   const [event, setEvent] = useState(
@@ -115,7 +117,7 @@ export function TaskScreen({
   }
   return (
     <div className="min-h-dvh bg-home-surface font-home-body text-home-ink">
-      {role !== "admin" && (
+      {role !== "admin" && !inTeamShell && (
         <header className="flex min-h-16 flex-wrap items-center justify-between gap-3 border-b border-home-line bg-white px-5 sm:px-8">
           <Link className="font-home-display text-2xl" href="/weddings">
             Make My Marriage

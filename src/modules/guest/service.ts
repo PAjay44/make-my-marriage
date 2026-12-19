@@ -17,6 +17,20 @@ import {
 import type { GuestBoard, GuestEvent } from "./schema";
 
 export class GuestError extends Error {}
+// The team workspace exposes names and RSVP state only, without contact details.
+export async function workspaceGuestSummaries(weddingId: string) {
+  return (await guests().find({ weddingId }).sort({ name: 1 }).toArray()).map(
+    (guest) => ({
+      id: guest._id,
+      name: guest.name,
+      ceremonies: guest.ceremonies.map(({ eventId, response, delivery }) => ({
+        eventId,
+        response,
+        delivery,
+      })),
+    }),
+  );
+}
 const unavailable = "You do not have permission for this ceremony.";
 
 export async function guestScope(

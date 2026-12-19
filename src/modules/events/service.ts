@@ -269,6 +269,25 @@ export async function assignedEvents(userId: string) {
     .sort({ date: 1, start: 1 })
     .toArray();
 }
+
+// Used by the authenticated wedding workspace after membership is verified.
+export async function workspaceEventSummaries(weddingId: string) {
+  return (
+    await ceremonies().find({ weddingId }).sort({ date: 1, start: 1 }).toArray()
+  ).map((event) => ({
+    id: event._id,
+    name: event.name,
+    date: event.date,
+    start: event.start,
+    end: event.end,
+    venue: event.venue,
+    city: event.city,
+    status: event.status,
+    dress: event.dress,
+    notes: event.notes,
+    managerId: event.manager?.userId,
+  }));
+}
 export async function assignedEvent(userId: string, id: string) {
   const row = await ceremonies().findOne({ _id: id, "manager.userId": userId });
   return row ? view(row) : null;

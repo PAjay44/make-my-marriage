@@ -43,7 +43,7 @@ async function Invitation({
       if (!(e instanceof TaskError)) throw e;
       redirect("/operator-invite/" + encodeURIComponent(token) + "?error=1");
     }
-    redirect("/my-tasks");
+    redirect("/weddings");
   }
   const query = "?operatorInvite=" + token;
   return (

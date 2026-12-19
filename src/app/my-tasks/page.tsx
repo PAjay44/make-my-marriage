@@ -3,25 +3,53 @@ import { requireUser } from "@/modules/auth/identity";
 import { taskBoard } from "@/modules/task/service";
 import { TaskScreen } from "@/components/tasks/task-screen";
 import Link from "next/link";
-export default function Page() {
+import { notFound } from "next/navigation";
+import { teamWorkspaces } from "@/modules/workspace-access/service";
+import { TeamScreen } from "@/components/team/team-screen";
+type Props = { searchParams: Promise<{ wedding?: string }> };
+export default function Page(props: Props) {
   return (
     <Suspense fallback={<p className="p-6">Loading your tasks…</p>}>
-      <Board />
+      <Board {...props} />
     </Suspense>
   );
 }
-async function Board() {
+async function Board({ searchParams }: Props) {
   const user = await requireUser();
-  return (
+  const workspaces = await teamWorkspaces(user.id);
+  const requested = (await searchParams).wedding;
+  const id = requested ?? [...workspaces.keys()][0];
+  if (requested && !workspaces.has(requested)) notFound();
+  const access = id ? workspaces.get(id) : null;
+  const board = await taskBoard(user.id, { operator: true });
+  if (access) {
+    const ids = new Set(access.eventIds);
+    board.events = board.events.filter((event) => ids.has(event.id));
+    board.tasks = board.tasks.filter((task) => ids.has(task.eventId));
+    board.operators = board.operators.filter((operator) =>
+      ids.has(operator.eventId),
+    );
+  }
+  const screen = (
     <>
-      <Link href="/my-photos" className="inline-block p-4 underline">
-        My Photo Albums
-      </Link>
+      {!id && (
+        <Link href="/my-photos" className="inline-block p-4 underline">
+          My Photo Albums
+        </Link>
+      )}
       <TaskScreen
-        {...await taskBoard(user.id, { operator: true })}
+        {...board}
         role="operator"
-        eventsHref="/weddings"
+        eventsHref={id ? "/team-workspace/" + id : "/weddings"}
+        inTeamShell={!!id}
       />
     </>
+  );
+  return id ? (
+    <TeamScreen user={user} weddingId={id} active="tasks">
+      {screen}
+    </TeamScreen>
+  ) : (
+    screen
   );
 }
