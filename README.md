@@ -22,3 +22,4 @@ Requirements: Node.js 20.9 or later and npm.
 - `npm run format:check` — check formatting without changing files.
 
 The app uses the Next.js App Router in `src/app/` and the `@/*` alias points to `src/*`.
+https://make-my-marriage-3f2a.vercel.app/
